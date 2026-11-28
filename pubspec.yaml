@@ -18,3 +18,9 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+
+  assets:
+    - assets/image/dashboard.jpg
+    - assets/image/solo.jpg
+    - assets/image/double.jpg
+    - assets/image/family.jpg

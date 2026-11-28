@@ -27,8 +27,37 @@ class _RoomListPageState extends State<RoomListPage> {
     _rooms = buildRooms(widget.preferred);
   }
 
+  // Animation 4: the room photo fades in after it loads.
+  Widget _roomPhoto(RoomType room) {
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(16),
+      child: Image.asset(
+        room.imagePath,
+        height: 180,
+        width: double.infinity,
+        fit: BoxFit.cover,
+        frameBuilder: (context, child, frame, wasSynchronouslyLoaded) {
+          return AnimatedOpacity(
+            opacity: frame == null ? 0 : 1,
+            duration: const Duration(milliseconds: 600),
+            curve: Curves.easeIn,
+            child: child,
+          );
+        },
+        errorBuilder: (context, error, stackTrace) => Container(
+          height: 180,
+          width: double.infinity,
+          color: Colors.pink.shade100,
+          alignment: Alignment.center,
+          child: const Icon(Icons.image_not_supported, size: 48),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
     return Scaffold(
       appBar: AppBar(title: const Text('Choose Your Room')),
       body: SingleChildScrollView(
@@ -56,11 +85,27 @@ class _RoomListPageState extends State<RoomListPage> {
                   ExpansionPanel(
                     canTapOnHeader: true,
                     isExpanded: room.isExpanded,
+                    backgroundColor: Colors.white,
                     headerBuilder: (context, isExpanded) => ListTile(
-                      leading: Icon(room.icon),
+                      // Visual change 5: coloured room icons.
+                      leading: Icon(room.icon, color: scheme.primary),
                       title: Text(room.name),
                     ),
-                    body: ListTile(title: Text(room.description)),
+                    // The photo and short description show when it opens.
+                    body: Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          _roomPhoto(room),
+                          const SizedBox(height: 10),
+                          Text(
+                            room.description,
+                            style: const TextStyle(fontSize: 16),
+                          ),
+                        ],
+                      ),
+                    ),
                   ),
               ],
             ),

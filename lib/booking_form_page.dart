@@ -31,6 +31,16 @@ class _BookingFormPageState extends State<BookingFormPage> {
     super.dispose();
   }
 
+  // Animation 1: error messages fade in.
+  Widget _fadeIn(Widget child) {
+    return TweenAnimationBuilder<double>(
+      tween: Tween<double>(begin: 0, end: 1),
+      duration: const Duration(milliseconds: 400),
+      builder: (context, value, child) => Opacity(opacity: value, child: child),
+      child: child,
+    );
+  }
+
   Future<void> _pickDate() async {
     final now = DateTime.now();
     final picked = await showDatePicker(
@@ -65,12 +75,25 @@ class _BookingFormPageState extends State<BookingFormPage> {
     ).showSnackBar(SnackBar(content: Text('Booking saved for $guest')));
     Navigator.push(
       context,
-      MaterialPageRoute<void>(
-        builder: (_) => RoomListPage(
+      PageRouteBuilder<void>(
+        transitionDuration: const Duration(milliseconds: 500),
+        pageBuilder: (context, animation, secondaryAnimation) => RoomListPage(
           preferred: _room,
           guests: _guests.round(),
           checkIn: checkInText,
         ),
+        transitionsBuilder: (context, animation, secondaryAnimation, child) {
+          return SlideTransition(
+            position: Tween<Offset>(begin: const Offset(1, 0), end: Offset.zero)
+                .animate(
+                  CurvedAnimation(
+                    parent: animation,
+                    curve: Curves.easeOutCubic,
+                  ),
+                ),
+            child: child,
+          );
+        },
       ),
     );
   }
@@ -95,11 +118,25 @@ class _BookingFormPageState extends State<BookingFormPage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              Container(
+                width: double.infinity,
+                height: 150,
+                margin: const EdgeInsets.only(bottom: 16),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(20),
+                  child: Image.asset(
+                    'assets/image/dashboard.jpg',
+                    width: double.infinity,
+                    height: 150,
+                    fit: BoxFit.cover,
+                  ),
+                ),
+              ),
               TextFormField(
                 controller: _nameController,
                 decoration: const InputDecoration(
                   labelText: 'Guest name',
-                  border: OutlineInputBorder(),
+                  prefixIcon: Icon(Icons.person),
                 ),
                 validator: validateName,
               ),
@@ -109,7 +146,7 @@ class _BookingFormPageState extends State<BookingFormPage> {
                 keyboardType: TextInputType.phone,
                 decoration: const InputDecoration(
                   labelText: 'Phone number',
-                  border: OutlineInputBorder(),
+                  prefixIcon: Icon(Icons.phone),
                 ),
                 validator: validatePhone,
               ),
@@ -117,18 +154,22 @@ class _BookingFormPageState extends State<BookingFormPage> {
               OutlinedButton.icon(
                 onPressed: _pickDate,
                 icon: const Icon(Icons.calendar_month),
-                label: Text(
-                  checkIn == null
-                      ? 'Choose check-in date'
-                      : MaterialLocalizations.of(
-                          context,
-                        ).formatShortDate(checkIn),
+                label: AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 300),
+                  child: Text(
+                    checkIn == null
+                        ? 'Choose check-in date'
+                        : MaterialLocalizations.of(
+                            context,
+                          ).formatShortDate(checkIn),
+                    key: ValueKey(checkIn),
+                  ),
                 ),
               ),
               if (dateError != null)
                 Padding(
                   padding: const EdgeInsets.only(top: 6, left: 12),
-                  child: Text(dateError, style: errorStyle),
+                  child: _fadeIn(Text(dateError, style: errorStyle)),
                 ),
               const SizedBox(height: 16),
               Text('Guests: ${_guests.round()}'),
@@ -178,10 +219,17 @@ class _BookingFormPageState extends State<BookingFormPage> {
               if (policyError != null)
                 Padding(
                   padding: const EdgeInsets.only(left: 12),
-                  child: Text(policyError, style: errorStyle),
+                  child: _fadeIn(Text(policyError, style: errorStyle)),
                 ),
               const SizedBox(height: 16),
-              FilledButton(onPressed: _submit, child: const Text('Reserve')),
+              FilledButton(
+                style: FilledButton.styleFrom(
+                  shape: const StadiumBorder(),
+                  padding: const EdgeInsets.symmetric(vertical: 16),
+                ),
+                onPressed: _submit,
+                child: const Text('Reserve'),
+              ),
             ],
           ),
         ),
