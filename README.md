@@ -7,6 +7,9 @@ A new Flutter project.
 #3 ci push before adjustment
 [![Flutter CI](https://github.com/DRZD79/TMA3084_G02_-103037-_-Hotel_Reservation_App/actions/workflows/ci.yml/badge.svg)](https://github.com/DRZD79/TMA3084_G02_-103037-_-Hotel_Reservation_App/actions/workflows/ci.yml)
 
+#8 ci push after adjustment
+[![Flutter CI](https://github.com/DRZD79/TMA3084_G02_-103037-_-Hotel_Reservation_App/actions/workflows/ci.yml/badge.svg)](https://github.com/DRZD79/TMA3084_G02_-103037-_-Hotel_Reservation_App/actions/workflows/ci.yml)
+
 
 
 ## Getting Started
