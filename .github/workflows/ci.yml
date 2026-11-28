@@ -15,7 +15,7 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
@@ -28,5 +28,33 @@ jobs:
       - name: Analyze code
         run: flutter analyze --no-fatal-infos
 
-      - name: Run tests
-        run: flutter test
+      - name: Run tests with coverage
+        run: flutter test --coverage
+
+      - name: Check coverage (minimum 60%)
+        run: |
+          awk -F',' '
+          /^DA:/ {
+            total++
+            if ($2 > 0) covered++
+          }
+          END {
+            if (total == 0) {
+              print "No coverage data found."
+              exit 1
+            }
+            percentage = covered * 100 / total
+            printf "Line coverage: %.2f%%\n", percentage
+            if (percentage < 60) {
+              print "Coverage is below 60%."
+              exit 1
+            }
+            print "Coverage requirement satisfied."
+          }
+          ' coverage/lcov.info
+
+      - name: Upload coverage report
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-report
+          path: coverage/lcov.info
